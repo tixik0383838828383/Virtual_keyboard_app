@@ -20,7 +20,11 @@ jobs:
       - name: Build debug APK
         run: |
           set -o pipefail
-          gradle assembleDebug --stacktrace 2>&1 | tee build.log
+          for i in 1 2 3 4; do
+            gradle assembleDebug --stacktrace 2>&1 | tee build.log && exit 0
+            if grep -q "Too Many Requests\|Could not resolve\|Could not GET" build.log; then echo "retry $i"; sleep $((i*30)); else exit 1; fi
+          done
+          exit 1
       - name: Report build errors
         if: failure()
         run: |
