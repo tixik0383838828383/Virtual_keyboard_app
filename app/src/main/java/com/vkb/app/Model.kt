@@ -86,7 +86,7 @@ object Settings {
     var haptic = true
     var backend = "shizuku" // shizuku | pc | both
     var wsUrl = "ws://192.168.0.10:8765"
-    var relMouse = true     // мышь как «относительная» (для игр, захват курсора)
+    var relMouse = false    // мышь как «относительная» (для игр, захват курсора)
     var edit = false
     var hidden = false
     val binds = HashMap<String, Bind>()
@@ -114,7 +114,7 @@ object Settings {
         val o = JSONObject()
         o.put("theme", theme).put("accent", accent).put("font", font).put("ka", ka.toDouble()).put("blur", blur)
             .put("rad", rad).put("fs", fs.toDouble()).put("gap", gap).put("sticky", sticky).put("haptic", haptic)
-            .put("backend", backend).put("wsUrl", wsUrl).put("relMouse", relMouse)
+            .put("backend", backend).put("wsUrl", wsUrl).put("relMouse", relMouse).put("ver", 2)
         val b = JSONObject(); for ((k, v) in binds) b.put(k, v.toJson()); o.put("binds", b)
         val a = JSONArray(); for (p in panels) a.put(p.toJson()); o.put("panels", a)
         return o
@@ -125,7 +125,7 @@ object Settings {
         ka = o.optDouble("ka", .7).toFloat(); blur = o.optInt("blur", 16); rad = o.optInt("rad", 12)
         fs = o.optDouble("fs", 1.0).toFloat(); gap = o.optInt("gap", 3); sticky = o.optBoolean("sticky", true)
         haptic = o.optBoolean("haptic", true); backend = o.optString("backend", "shizuku")
-        wsUrl = o.optString("wsUrl", wsUrl); relMouse = o.optBoolean("relMouse", true)
+        wsUrl = o.optString("wsUrl", wsUrl); relMouse = if (o.optInt("ver", 1) < 2) false else o.optBoolean("relMouse", false)
         binds.clear()
         o.optJSONObject("binds")?.let { bo -> for (k in bo.keys()) binds[k] = Bind.from(bo.getJSONObject(k)) }
         panels.clear()
@@ -191,6 +191,17 @@ object Settings {
         val m = c.resources.displayMetrics
         val W = m.widthPixels; val H = m.heightPixels
         panels.clear()
+        if (name == "roblox") {
+            val d = m.density; val sz = (minOf(W, H) * .36).toInt()
+            val js = newPanel(c, "joystick", (W * .03).toInt(), (H * .2).toInt(), sz, sz)
+            js.title = "Стик (палец)"; js.jMode = "touch"; js.anchorX = (W * .15).toInt(); js.anchorY = (H * .75).toInt()
+            val tp = newPanel(c, "touchpad", (W * .58).toInt(), (H * .06).toInt(), (W * .38).toInt(), (H * .26).toInt())
+            tp.title = "Камера (палец)"; tp.look = true; tp.touchMode = true; tp.anchorX = (W * .7).toInt(); tp.anchorY = (H * .55).toInt()
+            val pd = newPanel(c, "pad", (W * .35).toInt(), (H * .06).toInt(), (150 * d).toInt())
+            pd.title = "Прыжок"; pd.cols = 1; pd.btns.clear(); pd.btns.add(PadBtn(1, "Прыжок", "touch@" + (W * .9).toInt() + "x" + (H * .78).toInt())); fitH(pd, d)
+            panels.add(js); panels.add(tp); panels.add(pd)
+            return
+        }
         if (W < H) { // портрет: всё компактно и по ширине экрана
             val kb = newPanel(c, "keyboard", (W * .02).toInt(), 0, (W * .96).toInt())
             kb.layout = if (name == "full") "tkl" else "game"; fitH(kb, m.density); kb.y = H - kb.h - 12

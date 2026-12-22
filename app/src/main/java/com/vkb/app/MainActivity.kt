@@ -127,11 +127,20 @@ class MainActivity : Activity() {
         p.addView(sv)
         Ui.label(this, p, "Готовые наборы")
         val pr = LinearLayout(this); val sv2 = android.widget.HorizontalScrollView(this); sv2.addView(pr)
-        for ((k, name) in listOf("game" to "Игра: клава + мышь + камера", "full" to "Полный ПК", "mini" to "Джойстик + мини")) {
+        for ((k, name) in listOf("game" to "Игра: клава + мышь + камера", "full" to "Полный ПК", "mini" to "Джойстик + мини", "roblox" to "Roblox (палец)")) {
             pr.addView(Ui.button(this, name) { Settings.preset(this, k); Settings.changed(); build() }, LinearLayout.LayoutParams(-2, -2).also { it.rightMargin = Ui.dp(this, 6f) })
         }
         p.addView(sv2)
         Ui.note(this, p, "Панели двигаются за заголовок, размер — уголок справа внизу. Кнопка ✎ на плавающей панельке включает настройку клавиш.")
+
+        // ---- диагностика ----
+        val dg = Ui.card(this, root); Ui.title(this, dg, "ДИАГНОСТИКА ВВОДА")
+        Ui.note(this, dg, "Shizuku: " + (if (ShizukuInput.granted()) "разрешение есть" else "нет разрешения / не запущен") +
+            "\nОтправлено событий: ${ShizukuInput.sent}, ошибок: ${ShizukuInput.failed}" +
+            (if (ShizukuInput.lastError.isNotEmpty()) "\nПоследняя ошибка: " + ShizukuInput.lastError else ""))
+        Ui.row(this, dg, Ui.button(this, "Тест: Space") { Backend.testKey(); scroll.postDelayed({ build() }, 300) },
+            Ui.button(this, "Тест: тап в центр") { Backend.testTap(); scroll.postDelayed({ build() }, 300) },
+            Ui.button(this, "Обновить") { build() })
 
         // ---- вид ----
         val v = Ui.card(this, root); Ui.title(this, v, "ВНЕШНИЙ ВИД")

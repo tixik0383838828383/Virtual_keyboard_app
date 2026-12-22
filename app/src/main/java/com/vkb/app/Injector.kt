@@ -26,6 +26,8 @@ object ShizukuInput {
     private var im: Any? = null
     private var inject: Method? = null
     @Volatile var lastError = ""
+    @Volatile var sent = 0
+    @Volatile var failed = 0
 
     fun available() = try { Shizuku.pingBinder() } catch (_: Throwable) { false }
     fun granted() = try {
@@ -48,8 +50,8 @@ object ShizukuInput {
     fun reset() { inject = null; im = null }
 
     fun send(e: InputEvent) {
-        if (!ensure()) return
-        try { inject!!.invoke(im, e, 0) } catch (t: Throwable) { lastError = t.toString(); reset() }
+        if (!ensure()) { failed++; return }
+        try { inject!!.invoke(im, e, 0); sent++ } catch (t: Throwable) { lastError = (t.cause ?: t).toString(); failed++; reset() }
     }
 }
 
@@ -215,6 +217,10 @@ object Backend {
             tIds.removeAt(idx); tX.remove(id); tY.remove(id)
         }
     }
+
+    /** Диагностика: нажать и отпустить Space; тап по центру экрана. */
+    fun testKey() { key("Space", KeyEvent.KEYCODE_SPACE, true); key("Space", KeyEvent.KEYCODE_SPACE, false) }
+    fun testTap() { touchDown(90, W / 2f, H / 2f); touchUp(90) }
 
     fun releaseAllTouches() { for (id in ArrayList(tIds)) touchUp(id) }
 }
