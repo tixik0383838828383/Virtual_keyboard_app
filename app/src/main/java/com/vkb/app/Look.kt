@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 
+@Suppress("DEPRECATION")
 object Look {
     fun dp(c: Context, v: Float) = v * c.resources.displayMetrics.density
 
@@ -37,7 +38,7 @@ object Look {
         try {
             val v = c.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
             if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
-            else @Suppress("DEPRECATION") v.vibrate(ms)
+            else v.vibrate(ms)
         } catch (_: Throwable) { }
     }
 }
