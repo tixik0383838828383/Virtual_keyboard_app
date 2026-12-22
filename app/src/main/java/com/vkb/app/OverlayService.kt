@@ -56,7 +56,7 @@ class OverlayService : Service() {
         return START_STICKY
     }
 
-    override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); Backend.init(this) }
+    override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); Backend.init(this); rebuild() }
 
     override fun onDestroy() {
         Input.releaseAll()
@@ -81,7 +81,7 @@ class OverlayService : Service() {
     }
 
     private fun rebuild() {
-        Input.releaseAll()
+        Input.releaseAll(); Settings.clamp(this)
         windows.values.forEach { it.hide() }; windows.clear()
         for (p in Settings.panels) if (p.vis) { val w = PanelWindow(this, wm, p); windows[p.id] = w; w.show() }
         updateToolbar()

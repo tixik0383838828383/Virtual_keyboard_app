@@ -28,7 +28,6 @@ fun overlayParams(x: Int, y: Int, w: Int, h: Int, blur: Boolean = false): Window
         PixelFormat.TRANSLUCENT
     )
     lp.gravity = Gravity.TOP or Gravity.START; lp.x = x; lp.y = y
-    if (Build.VERSION.SDK_INT >= 31 && blur) { lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND; lp.blurBehindRadius = Settings.blur }
     return lp
 }
 
@@ -91,7 +90,7 @@ class PanelRoot(c: Context) : FrameLayout(c) {
             "light" -> { p.color = Look.a(ka * .5f + .2f, 0xFFFFFFFF.toInt()); cv.drawRoundRect(r, rad, rad, p)
                 p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.color = Look.a(.7f, 0xFFFFFFFF.toInt()); cv.drawRoundRect(r, rad, rad, p) }
             else -> {
-                p.shader = LinearGradient(0f, 0f, w, h, Look.a(.22f * ka, 0xFFFFFFFF.toInt()), Look.a(.05f * ka, 0xFFFFFFFF.toInt()), Shader.TileMode.CLAMP)
+                p.shader = LinearGradient(0f, 0f, w, h, Look.a(.30f * ka, 0xFFDCE8FF.toInt()), Look.a(.12f * ka, 0xFF9FB4D9.toInt()), Shader.TileMode.CLAMP)
                 cv.drawRoundRect(r, rad, rad, p); p.shader = null
                 p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.color = Look.a(.4f, 0xFFFFFFFF.toInt()); cv.drawRoundRect(r, rad, rad, p)
             }
@@ -140,7 +139,7 @@ class PanelWindow(private val ctx: Context, private val wm: WindowManager, val p
                 }
                 MotionEvent.ACTION_UP -> Settings.save()
             }
-            false
+            true
         }
         buildBody()
         // ручка ресайза
@@ -190,10 +189,6 @@ class PanelWindow(private val ctx: Context, private val wm: WindowManager, val p
     fun refreshLook() {
         title.setTextColor(Look.a(.85f, Look.textColor()))
         lp.x = pn.x; lp.y = pn.y; lp.width = pn.w; lp.height = pn.h
-        if (Build.VERSION.SDK_INT >= 31) {
-            if (Settings.theme == "glass") { lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND; lp.blurBehindRadius = Settings.blur }
-            else lp.flags = lp.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
-        }
         root.visibility = if (Settings.hidden) View.GONE else View.VISIBLE
         (body as? GridBody)?.requestLayout()
         body?.invalidate(); root.invalidate(); update()

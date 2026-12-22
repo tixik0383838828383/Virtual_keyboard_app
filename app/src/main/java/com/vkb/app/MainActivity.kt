@@ -149,7 +149,6 @@ class MainActivity : Activity() {
         Ui.label(this, v, "Шрифт")
         Ui.chips(this, v, Look.fonts.entries.map { it.key to it.value }, Settings.font) { Settings.font = it; Settings.looked() }
         Ui.slider(this, v, "Прозрачность / плотность", .1f, 1.5f, .05f, Settings.ka, { String.format("%.2f", it) }) { Settings.ka = it; Settings.looked() }
-        Ui.slider(this, v, "Размытие стекла (Android 12+)", 0f, 40f, 1f, Settings.blur.toFloat(), { it.toInt().toString() }) { Settings.blur = it.toInt(); Settings.looked() }
         Ui.slider(this, v, "Скругление", 0f, 30f, 1f, Settings.rad.toFloat(), { it.toInt().toString() }) { Settings.rad = it.toInt(); Settings.looked() }
         Ui.slider(this, v, "Размер подписей", .6f, 1.8f, .05f, Settings.fs, { String.format("%.2f", it) }) { Settings.fs = it; Settings.looked() }
         Ui.slider(this, v, "Зазор между кнопками", 0f, 10f, 1f, Settings.gap.toFloat(), { it.toInt().toString() }) { Settings.gap = it.toInt(); Settings.looked() }

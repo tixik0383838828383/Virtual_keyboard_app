@@ -176,11 +176,32 @@ object Settings {
         return p
     }
 
+    /** Не даём панелям выходить за экран (после поворота / смены размера). */
+    fun clamp(c: Context) {
+        val m = c.resources.displayMetrics; val W = m.widthPixels; val H = m.heightPixels; val d = m.density
+        for (p in panels) {
+            val maxW = (W - 8 * d).toInt()
+            if (p.w > maxW) p.w = maxW
+            if (hasGrid(p)) fitH(p, d) else if (p.h > H - 8 * d) p.h = (H - 8 * d).toInt()
+            p.x = p.x.coerceIn(0, maxOf(0, W - p.w)); p.y = p.y.coerceIn(0, maxOf(0, H - p.h))
+        }
+    }
+
     fun preset(c: Context, name: String) {
         val m = c.resources.displayMetrics
-        // ландшафт: берём большую сторону как ширину
-        val W = maxOf(m.widthPixels, m.heightPixels); val H = minOf(m.widthPixels, m.heightPixels)
+        val W = m.widthPixels; val H = m.heightPixels
         panels.clear()
+        if (W < H) { // портрет: всё компактно и по ширине экрана
+            val kb = newPanel(c, "keyboard", (W * .02).toInt(), 0, (W * .96).toInt())
+            kb.layout = if (name == "full") "tkl" else "game"; fitH(kb, m.density); kb.y = H - kb.h - 12
+            val ms = newPanel(c, "mouse", (W * .52).toInt(), 0, (W * .46).toInt()); ms.y = maxOf(60, kb.y - ms.h - 12)
+            panels.add(kb); panels.add(ms)
+            if (name != "full") {
+                val tp = newPanel(c, "touchpad", (W * .04).toInt(), maxOf(60, ms.y - (H * .22).toInt() - 12), (W * .46).toInt(), (H * .22).toInt()); tp.look = true
+                panels.add(tp)
+            }
+            return
+        }
         when (name) {
             "full" -> {
                 val kb = newPanel(c, "keyboard", (W * .04).toInt(), 0, (W * .92).toInt()); kb.layout = "full"; fitH(kb, m.density); kb.y = H - kb.h - 12
