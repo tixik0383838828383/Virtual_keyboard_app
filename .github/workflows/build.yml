@@ -16,8 +16,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: 8.7
+          cache-disabled: true
       - name: Build debug APK
-        run: gradle assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --stacktrace 2>&1 | tee build.log
+      - name: Report build errors
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import re
+          t = open('build.log', errors='replace').read().splitlines()
+          keep = [l for l in t if re.match(r'^(e: |.*error:|.*FAILED|\* What went wrong|.*Could not|.*Unresolved|.*not found)', l)]
+          extra = []
+          for i, l in enumerate(t):
+              if l.startswith('* What went wrong'):
+                  extra = t[i:i+6]
+          msg = '%0A'.join((keep[:60] + extra))[:30000]
+          print('::error title=Gradle errors::' + msg)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: Virtual_keyboard_app-debug
