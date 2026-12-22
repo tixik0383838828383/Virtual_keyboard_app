@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
-import android.graphics.Gravity
+import android.view.Gravity
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PixelFormat
